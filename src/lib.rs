@@ -66,7 +66,9 @@ pub mod rusqlite {
 
     use ::rusqlite::types::{Value as SqlValue, ValueRef};
     use ::rusqlite::{ErrorCode, OpenFlags};
-    use mlua_ir::{Bytes, LuaError, Object, OneOf, Variadic};
+    use mlua::{Lua, Value};
+    use mlua_ir::ir::Ty;
+    use mlua_ir::{Bytes, IntoLuaRet, LuaError, Object, OneOf, Registry, Shape, Variadic};
     use parking_lot::{MappedMutexGuard, Mutex, MutexGuard};
     use serde::Serialize;
 
@@ -92,7 +94,23 @@ pub mod rusqlite {
     }
 
     /// A row: column name to value. A `NULL` column is absent (`nil`).
-    pub type Row = HashMap<String, Cell>;
+    pub struct Row(HashMap<String, Cell>);
+
+    impl Shape for Row {
+        fn shape(registry: &mut Registry) -> Ty {
+            HashMap::<String, Cell>::shape(registry)
+        }
+    }
+
+    impl IntoLuaRet for Row {
+        fn into_lua_ret(self, lua: &Lua, op: &'static str) -> mlua::Result<Value> {
+            let table = lua.create_table_with_capacity(0, self.0.len())?;
+            for (name, cell) in self.0 {
+                table.raw_set(name, cell.into_lua_ret(lua, op)?)?;
+            }
+            Ok(Value::Table(table))
+        }
+    }
 
     /// Why a database could not be opened.
     #[derive(Debug, Serialize, thiserror::Error, LuaError)]
@@ -264,7 +282,7 @@ pub mod rusqlite {
     }
 
     fn read_row(row: &::rusqlite::Row<'_>, names: &[String]) -> ::rusqlite::Result<Row> {
-        let mut out = Row::with_capacity(names.len());
+        let mut out = HashMap::with_capacity(names.len());
         for (index, name) in names.iter().enumerate() {
             let cell = match row.get_ref(index)? {
                 ValueRef::Null => continue,
@@ -279,7 +297,7 @@ pub mod rusqlite {
             };
             out.insert(name.clone(), cell);
         }
-        Ok(out)
+        Ok(Row(out))
     }
 
     /// An open SQLite database: one connection.
