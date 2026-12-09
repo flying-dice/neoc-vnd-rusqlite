@@ -9,12 +9,12 @@
   </picture>
 </a>
 
-Feature coverage measures Rust source lines executed through the Gherkin `.feature` files; unit coverage measures the same
-source lines independently through Rust unit tests. Performance shows this module's own measured timings per Linux
+Feature coverage measures Rust source lines executed through the Gherkin `.feature` files; unit coverage measures the
+same source lines independently through Rust unit tests. Performance shows this module's own measured timings per Linux
 architecture. This repository serves the dashboard from its dedicated `metrics` branch, rendered by the pinned NeoC
-metrics reporter from the actual hosted CI snapshots. Automatic publication in every CI run awaits NeoC PR #127, so
-the image is the latest published snapshot. The CI badge above is live. No coverage or timing figure is recorded in
-this README.
+metrics reporter from the actual hosted CI snapshots. The shared native-module CI workflow updates it after each push or
+manual run on `main`; a measurement that CI could not collect is shown as unavailable. The CI badge above is live. No
+coverage or timing figure is recorded in this README.
 
 SQLite for [NeoC](https://github.com/flying-dice/neoc), over the [rusqlite](https://crates.io/crates/rusqlite) crate with
 its own bundled libsqlite3 (no system SQLite is needed or used). It is a native module: a shared library (`.so`, `.dylib`
@@ -61,7 +61,7 @@ db:close()
   `code`) and `other` (such as `execute` given a statement that returns rows); opening gives `cannot_open` with the `path`.
   Every error has `message` and `op`, which names the call: `rusqlite.Database:execute`, `rusqlite.Statement:query`, and
   so on. Only a wrong argument raises.
-- **Blocking.** libsqlite3 is synchronous, and a native module of neoc v0.3.0 cannot use mlua's async, so every call
+- **Blocking.** libsqlite3 is synchronous, and a native module of neoc v0.3.1 cannot use mlua's async, so every call
   blocks the calling coroutine until SQLite returns, as the module always did. A slow query, or a commit on a slow disk,
   holds the worker for as long as it runs. A database is one connection behind a mutex.
 
@@ -79,7 +79,7 @@ the same functions, parameters, row shape, statement handling and errors. What c
 - An error's `op` is `rusqlite.Database:execute` where it was `vnd:rusqlite.Database:execute`, so code that matches the
   text of an `op` changes the prefix; `kind` and the other fields are the same.
 - Nothing else changes in the API. Before, the old module ran on neoc's embedded Luau; now the library runs in the
-  neoc that loads it (neoc v0.3.0, ABI `neoc-module/1`).
+  neoc that loads it (neoc v0.3.1, ABI `neoc-module/1`).
 
 ## Get the library
 
@@ -107,8 +107,8 @@ Nothing is unpacked unless both downloads succeed and `shasum` prints `OK`. Alia
 `.luaurc` (`{ "aliases": { "rusqlite": "./native/rusqlite" } }`), require it as `require("@rusqlite")`, and grant it by
 its library name, in the project's `neoc.json` (`{ "allow": ["rusqlite"] }`) or on the command line:
 `neoc run --allow rusqlite main.luau`. The older bare-name lookup (`require("rusqlite")` with `LUA_CPATH`) still works in
-v0.3.0 but is deprecated and retired after it. Don't commit `native/`. Native modules aren't supported on Windows.
-[NeoC's native-modules guide for v0.3.0](https://github.com/flying-dice/neoc/blob/v0.3.0/_docs/native-modules/neoc.md)
+v0.3.1 but is deprecated and retired after it. Don't commit `native/`. Native modules aren't supported on Windows.
+[NeoC's native-modules guide for v0.3.1](https://github.com/flying-dice/neoc/blob/v0.3.1/_docs/native-modules/neoc.md)
 has the rest.
 
 **What the grant means.** A native library has the process's full power: a script that holds `rusqlite` can do anything
@@ -165,7 +165,7 @@ Every check runs in the neoc module kit, the image of the NeoC version this modu
 root. It builds what it tests and writes reports to `bench/out/`:
 
 ```sh
-kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.0 "$@"; }
+kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.1 "$@"; }
 kit doctor --strict             # the pins and the DRY rules, as CI checks them; builds nothing
 kit spec                        # bench against the reference, then every feature against the built library
 kit spec --coverage --no-bench  # feature coverage of src/ lines, through the features alone
@@ -187,13 +187,13 @@ change a module (the story first, baselines before, numbers after), and
 
 Set `version` in `Cargo.toml` to one not yet released (it starts at `0.1.0`; check the releases page and keep every
 existing release and its assets as they are), then tag `v<version>`. `release.yml` builds Linux x86-64 and arm64 and macOS
-arm64 and x86-64, checks each with NeoC v0.3.0's neoc, and attaches `neoc-rusqlite-<version>-<target>.tar.gz` and its
+arm64 and x86-64, checks each with NeoC v0.3.1's neoc, and attaches `neoc-rusqlite-<version>-<target>.tar.gz` and its
 `.sha256` to the release on a tag. Running it by hand against `main` is a packaging rehearsal that publishes nothing.
 
 ## NeoC version
 
-This module builds against NeoC v0.3.0. `neoc-module` and `neoc-module-spec` in `Cargo.toml`, the `native-module-ci.yml`
-and `native-module-release.yml` refs with `neoc: 0.3.0`, and the kit `:0.3.0` all name that release (the kit refuses a
+This module builds against NeoC v0.3.1. `neoc-module` and `neoc-module-spec` in `Cargo.toml`, the `native-module-ci.yml`
+and `native-module-release.yml` refs with `neoc: 0.3.1`, and the kit `:0.3.1` all name that release (the kit refuses a
 mix). To move to a newer NeoC, change all of them together, run `cargo update -p neoc-module -p neoc-module-spec`,
 regenerate the declarations and run every check.
 
