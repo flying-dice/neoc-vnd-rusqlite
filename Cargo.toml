@@ -1,0 +1,53 @@
+[package]
+name = "neoc-rusqlite"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+description = "rusqlite: SQLite for neoc, over the rusqlite crate with its bundled libsqlite3"
+publish = false
+
+[lib]
+# The library, its luaopen_rusqlite entry and require("rusqlite") share this name.
+name = "rusqlite"
+crate-type = ["cdylib", "rlib"]   # rlib: the unit benches link it
+
+[features]
+# On for the shipped library, which takes Luau from the neoc that loads it. Off for the unit tests and benches,
+# which embed Luau (the module kit runs them with --no-default-features).
+default = ["module"]
+module = ["neoc-module/module"]
+
+[dependencies]
+# One pin for NeoC: neoc-module brings mlua and mlua-ir at NeoC's versions.
+neoc-module = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.0" }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+parking_lot = "0.12"
+# Imported as `sqlite`, so it does not clash with this library's own name. SQLite is built in (bundled).
+sqlite = { package = "rusqlite", version = "0.43", features = ["bundled"] }
+
+[dev-dependencies]
+# The shared spec (World, steps, standard features) at the same NeoC version; it also turns on neoc_module::testing.
+neoc-module-spec = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.0" }
+cucumber = "0.23"
+gungraun = "=0.20.1"
+tempfile = "3"
+
+# The executable spec: features/*.feature against the built library, run by the neoc module kit.
+[[test]]
+name = "spec"
+harness = false
+
+# Unit benches: instruction counts of the module's functions, run by the neoc module kit (gungraun).
+[[bench]]
+name = "units"
+harness = false
+
+# The shipped library is built for speed: one codegen unit and thin LTO let the module's code inline into its calls.
+[profile.release]
+codegen-units = 1
+lto = "thin"
+
+# A crate of its own, never a member of an enclosing workspace.
+[workspace]

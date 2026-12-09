@@ -1,0 +1,18 @@
+# The module kit's view of rusqlite: benched under neoc against SQLite called straight from LuaJIT's FFI. Paths are
+# relative to this file.
+
+[module]
+name = "rusqlite"      # the require and grant name
+path = ".."            # its cargo project
+
+[bench]                 # bench.lua, 8 trials (the kit's defaults)
+max_ratio = 1.5         # fail: more than 50% slower than the reference
+warn_ratio = 1.1        # warn: more than 10% slower
+
+# OpenResty ships no SQLite binding and Lute has none in its library, so the reference is not a published one: it is
+# reference/ffi_sqlite3.lua, the smallest LuaJIT FFI wrapper over the kit image's libsqlite3 that gives the module's
+# calls. See that file's header for what it does, and the README's "Performance" for what the comparison means.
+[[reference]]
+name = "luajit-ffi-libsqlite3"
+kind = "lua"
+path = "reference"
