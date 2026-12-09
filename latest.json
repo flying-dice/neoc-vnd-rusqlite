@@ -7,8 +7,8 @@
         "spec (aarch64-apple-darwin)": "success", 
         "spec (x86_64-apple-darwin)": "success"
     }, 
-    "commit": "7cc610864ec3d5b7f0de6a69530f00917aff9f3b", 
-    "run_number": 5, 
+    "commit": "e14775d04a7cf04109a9cd2528ebafa05714475f", 
+    "run_number": 6, 
     "platforms": {
         "arm64": {
             "coverage": {
@@ -22,14 +22,14 @@
                 }
             }, 
             "timings": {
-                "query_large": 7595.6915, 
-                "query_small": 70.368, 
-                "prepared_query_one": 1.4900000000000002, 
-                "query_one": 1.6704999999999999, 
-                "update": 1.049, 
-                "insert_batch": 1857.051
+                "prepared_query_one": 1.474, 
+                "query_large": 7986.349999999999, 
+                "query_small": 70.552, 
+                "query_one": 1.6465, 
+                "update": 1.052, 
+                "insert_batch": 1860.8000000000002
             }, 
-            "fingerprint": "3d6b6517db24105fe33c5ba3173088e8a84947637cdae37f0942bd5fc239fbec"
+            "fingerprint": "1f6bb3f907e8ff6d2c9e6e20a46f192170ab5d10b6f8e20afdc06187f53a6f71"
         }, 
         "amd64": {
             "coverage": {
@@ -43,18 +43,18 @@
                 }
             }, 
             "timings": {
-                "query_large": 9020.9445, 
-                "query_small": 96.226, 
-                "prepared_query_one": 1.9265, 
-                "query_one": 2.2275000000000005, 
-                "update": 1.4295, 
-                "insert_batch": 2502.8005000000003
+                "prepared_query_one": 2.5745, 
+                "query_large": 11331.609499999999, 
+                "query_small": 119.71549999999999, 
+                "query_one": 2.8440000000000003, 
+                "update": 1.8235, 
+                "insert_batch": 2857.719
             }, 
-            "fingerprint": "c63bd0c421dfeb0250b2dbc3ca4aea741f701cd1667c3d3bc20ec3cf0f0cde05"
+            "fingerprint": "44c6da8365589193936b889fffb07a6d9a6b1bd475eede3f8a4a668a53f02ccf"
         }
     }, 
-    "run_id": 48291635157, 
+    "run_id": 48409489933, 
     "status": "failure", 
-    "runtime": "0.3.2", 
-    "date": "2026-12-09T11:27:56Z"
+    "runtime": "0.3.3", 
+    "date": "2026-12-09T21:28:18Z"
 }
